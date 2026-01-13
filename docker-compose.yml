@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: movielens
+      POSTGRES_PASSWORD: movielens
+      POSTGRES_DB: movielens
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db/ml-latest-small:/ml-latest-small
+      - ./db/create_tables.sql:/docker-entrypoint-initdb.d/create_tables.sql
+
+  api:
+    build: ./api
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgres://movielens:movielens@db:5432/movielens
+    volumes:
+      - ./api:/app
+
+volumes:
+  dbdata:
+
